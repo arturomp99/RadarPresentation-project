@@ -9,6 +9,7 @@ import java.awt.event.ComponentEvent;
 
 public class VisualizationCanvas extends JPanel {
     private final TrafficLayer trafficLayer;
+    private final MapLayer mapLayer;
 
     public VisualizationCanvas() {
         setBackground(Color.BLACK);
@@ -21,11 +22,15 @@ public class VisualizationCanvas extends JPanel {
         trafficLayer = new TrafficLayer(positionGraphic);
         add(trafficLayer);
 
+        // Added after the traffic layer so that it is painted underneath
+        this.mapLayer = new MapLayer(this, positionGraphic, true, false);
+
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-//                The layer always covers the canvas
+//              The layers always cover the canvas
                 trafficLayer.setBounds(0, 0, getWidth(), getHeight());
+                mapLayer.setBounds(0, 0, getWidth(), getHeight());
             }
         });
     }

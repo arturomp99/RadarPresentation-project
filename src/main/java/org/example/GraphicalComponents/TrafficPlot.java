@@ -7,7 +7,7 @@ import java.awt.*;
 
 public class TrafficPlot extends JComponent {
     private final int SIZE = 8;
-    private final Color color = Color.GREEN;
+    private final Color color = Color.WHITE;
 
     private Traffic traffic;
 
