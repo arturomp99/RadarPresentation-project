@@ -1,0 +1,36 @@
+package org.example.GraphicalComponents;
+
+import org.example.utils.PositionGraphic;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
+public class VisualizationCanvas extends JPanel {
+    private final TrafficLayer trafficLayer;
+
+    public VisualizationCanvas() {
+        setBackground(Color.BLACK);
+        setOpaque(true);
+        setLayout(null); // Plot positions are derived from geographic coordinates.
+        setPreferredSize(new Dimension(800, 600));
+
+        PositionGraphic positionGraphic = new PositionGraphic(this);
+
+        trafficLayer = new TrafficLayer(positionGraphic);
+        add(trafficLayer);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+//                The layer always covers the canvas
+                trafficLayer.setBounds(0, 0, getWidth(), getHeight());
+            }
+        });
+    }
+
+    public TrafficLayer getTrafficLayer() {
+        return trafficLayer;
+    }
+}

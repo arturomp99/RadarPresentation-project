@@ -1,6 +1,6 @@
 package org.example;
 
-import org.example.GraphicalComponents.MapCanvas;
+import org.example.GraphicalComponents.VisualizationCanvas;
 
 import javax.swing.*;
 import java.awt.*;
@@ -8,21 +8,18 @@ import java.awt.*;
 public class MainForm {
     // MainForm is a SINGLETON
     private static final MainForm INSTANCE = new MainForm();
-
+    private final JFrame frame;
     private JPanel MainPanel;
     private JPanel SideMenu;
     private JPanel MapVisualization;
     private JSplitPane mainSplitPane;
-
-    private MapCanvas mapCanvas;
-
-    private final JFrame frame;
+    private VisualizationCanvas visualizationCanvas;
 
     public MainForm() {
-        this.mapCanvas = new MapCanvas();
+        this.visualizationCanvas = new VisualizationCanvas();
 
         MapVisualization.setLayout(new BorderLayout());
-        MapVisualization.add(this.mapCanvas, BorderLayout.CENTER);
+        MapVisualization.add(this.visualizationCanvas, BorderLayout.CENTER);
 
         this.frame = new JFrame("MainForm");
         this.frame.setContentPane(this.MainPanel);
@@ -41,7 +38,7 @@ public class MainForm {
         this.frame.setVisible(true);
     }
 
-    public MapCanvas getMapCanvas() {
-        return mapCanvas;
+    public VisualizationCanvas getMapCanvas() {
+        return visualizationCanvas;
     }
 }

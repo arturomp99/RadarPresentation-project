@@ -1,28 +1,29 @@
 # AGENTS.md — Project Instructions
 
-Instructions for AI coding agents (OpenCode, etc.) working in this repository.
-**Edit this file freely** — it is the single source of truth for project context.
+Instructions for AI coding agents (OpenCode, etc.) working in this repository. **Edit this file freely** — it is the
+single source of truth for project context.
 
 ---
 
 ## 1. What this project is
 
-**RadarPresentation** is a Java Swing desktop application that receives live air traffic
-(ADS-B) from a remote "Beast" antenna and plots aircraft on a radar-like map, with a focus
+**RadarPresentation** is a Java Swing desktop application that receives live air traffic (ADS-B) from a remote "Beast"
+antenna and plots aircraft on a radar-like map, with a focus
 on **Valencia TMA** (entry points, STAR routes, arrival sequencing).
 
 Academic project for the *Sistemas de Gestión de Vuelo* (Flight Management Systems) course.
 
 ## 2. Tech stack
 
-| Item        | Value |
-|-------------|-------|
-| Language    | Java 21 |
+| Item        | Value                                            |
+|-------------|--------------------------------------------------|
+| Language    | Java 21                                          |
 | Build tool  | Maven (no plugins configured yet — run from IDE) |
-| UI          | Swing + IntelliJ GUI Designer (`.form` files) |
-| Domain libs | Local JARs under `lib/` (Maven `system` scope) |
+| UI          | Swing + IntelliJ GUI Designer (`.form` files)    |
+| Domain libs | Local JARs under `lib/` (Maven `system` scope)   |
 
 ### Local JARs (`lib/`)
+
 - `lib1090-4.1.1-fat.jar` — ADS-B / Mode-S decoding (`antenna.*`, `traffic.*` packages).
 - `TrafficGenerator-beast-v6.jar` — traffic source/generator (Beast protocol).
 - These are **not** in any repository: do not delete or replace them, and keep the
@@ -89,14 +90,13 @@ Main
 - **Language**: code identifiers in English; comments may be in Spanish or English.
 - **`.form` files**: `MainForm.form` is managed by the IntelliJ GUI Designer. Do not
   hand-edit generated layout code; make GUI changes through the designer or keep them
-  minimal and consistent with the existing pattern (see how `MapCanvas` is injected into
+  minimal and consistent with the existing pattern (see how `VisualizationCanvas` is injected into
   `MapVisualization` from Java).
 - `MainForm` is a **singleton** — always get it via `MainForm.getInstance()`.
 - Keep new UI drawing code inside `GraphicalComponents`, traffic handling inside
   `Traffic`, respecting the existing package layout.
 - Swing rule: UI updates must happen on the EDT (`SwingUtilities.invokeLater`); traffic
-  callbacks from the antenna arrive on a **non-EDT thread** — bridge carefully
-  (e.g. buffered positions + `repaint()`).
+  callbacks from the antenna arrive on a **non-EDT thread** — bridge carefully (e.g. buffered positions + `repaint()`).
 - `target/` and `.idea/` are generated — never edit them, never commit them.
 
 ## 8. Free-form context (write anything here)

@@ -1,29 +1,48 @@
 package org.example;
 
 import antenna.AntennaBeast;
-import org.example.GraphicalComponents.MapCanvas;
-import org.example.GraphicalComponents.TrafficCollection;
-import org.example.Traffic.PlotTrafficListener;
+import antenna.AntennaTrackFile;
+import org.example.GraphicalComponents.VisualizationCanvas;
+import org.example.utils.PositionGraphic;
+import traffic.TrafficListener;
 
 import javax.swing.*;
+import java.net.URL;
+import java.nio.file.Paths;
+import java.util.Objects;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+    private static final boolean IS_ANTENNA_EMULATED = true;
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             MainForm mainForm = MainForm.getInstance();
-            MapCanvas mapCanvas = mainForm.getMapCanvas();
-
-            TrafficCollection trafficCollection = new TrafficCollection();
-
-            PlotTrafficListener plotTrafficListener = new PlotTrafficListener(trafficCollection);
+            VisualizationCanvas visualizationCanvas = mainForm.getMapCanvas();
 
             mainForm.show();
 
-            new AntennaBeast("158.42.40.45", 10003, "TCP", null, plotTrafficListener);
+            new Thread(() -> startAntenna(visualizationCanvas.getTrafficLayer()), "antenna-connect").start();
         });
     }
+
+    private static void startAntenna(TrafficListener listener) {
+
+        try {
+            if (IS_ANTENNA_EMULATED) {
+                URL resource = Objects.requireNonNull(
+                        Main.class.getResource("/trackfile.txt"),
+                        "trackfile.txt not found on the classpath");
+                String trackFilePath = Paths.get(resource.toURI()).toString();
+                new AntennaTrackFile(trackFilePath, 1000, PositionGraphic.DEFAULT_CENTER, listener);
+
+            } else {
+                new AntennaBeast("158.42.40.45", 10003, "TCP", PositionGraphic.DEFAULT_CENTER, listener);
+            }
+        } catch (Exception e) {
+            System.err.println("Could not connect to the antenna: " + e.getMessage());
+        }
+    }
+
 
     // En enaire aip
     // En ENR 3.2

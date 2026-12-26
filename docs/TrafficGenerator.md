@@ -13,13 +13,13 @@ here. This project separately declares `lib/lib1090-4.1.1-fat.jar` in `pom.xml`.
 
 ## Package map
 
-| Package | Role |
-|---|---|
-| `antenna` | Input-source interfaces and receivers (live network, file, track). |
-| `traffic` | Aircraft records, listener callbacks, and traffic packet/comparison types. |
-| `traffic_map` | Decodes/processes input and maintains tracked aircraft. Usually receiver internals. |
-| `tracks` | Writes track output. |
-| `traffic_table` | Console/table display helpers. |
+| Package         | Role                                                                                |
+|-----------------|-------------------------------------------------------------------------------------|
+| `antenna`       | Input-source interfaces and receivers (live network, file, track).                  |
+| `traffic`       | Aircraft records, listener callbacks, and traffic packet/comparison types.          |
+| `traffic_map`   | Decodes/processes input and maintains tracked aircraft. Usually receiver internals. |
+| `tracks`        | Writes track output.                                                                |
+| `traffic_table` | Console/table display helpers.                                                      |
 
 ## Recommended use: receiver + listener
 
@@ -31,7 +31,7 @@ therefore be called off the Swing EDT.
 RadarPresentation uses this pattern in `Main.java`:
 
 ```java
-PlotTrafficListener listener = new PlotTrafficListener(mapCanvas);
+PlotTrafficListener listener = new PlotTrafficListener(visualizationCanvas);
 AntennaBeast receiver = new AntennaBeast(
     "158.42.40.45", // host
     10003,           // port
