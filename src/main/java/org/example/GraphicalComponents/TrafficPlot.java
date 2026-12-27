@@ -26,4 +26,8 @@ public class TrafficPlot extends JComponent {
         g.setColor(color);
         g.fillRect(0, 0, SIZE, SIZE);
     }
+
+    public Traffic getTraffic() {
+        return traffic;
+    }
 }

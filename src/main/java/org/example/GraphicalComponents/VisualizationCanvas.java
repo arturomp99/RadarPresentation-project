@@ -1,5 +1,6 @@
 package org.example.GraphicalComponents;
 
+import org.example.utils.MapNavigator;
 import org.example.utils.PositionGraphic;
 
 import javax.swing.*;
@@ -24,6 +25,14 @@ public class VisualizationCanvas extends JPanel {
 
         // Added after the traffic layer so that it is painted underneath
         this.mapLayer = new MapLayer(this, positionGraphic, true, false);
+
+        MapNavigator navigator = new MapNavigator(positionGraphic, () -> {
+            trafficLayer.refreshPositions();
+            repaint();
+        });
+        addMouseListener(navigator);
+        addMouseMotionListener(navigator);
+        addMouseWheelListener(navigator);
 
         addComponentListener(new ComponentAdapter() {
             @Override

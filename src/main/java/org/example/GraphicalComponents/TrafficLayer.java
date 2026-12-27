@@ -22,7 +22,7 @@ public class TrafficLayer extends JComponent implements traffic.TrafficListener 
             @Override
             public void componentResized(ComponentEvent e) {
                 // Screen positions depend on the layer size
-                repaint();
+                refreshPositions();
             }
         });
     }
@@ -67,6 +67,17 @@ public class TrafficLayer extends JComponent implements traffic.TrafficListener 
     @Override
     public void stop() {
         // Called when the antenna stops
+    }
+
+    // Reprojects every plot after the view changes. Must run on the EDT
+    public void refreshPositions() {
+        for (TrafficPlot plot : trafficCollection.values()) {
+            Traffic traffic = plot.getTraffic();
+            if (traffic.isPositioned()) {
+                plot.setPixelPosition(positionGraphic.getPixelPosition(traffic.getPosition()));
+            }
+        }
+        repaint();
     }
 
     private void addPlot(Traffic traffic) {
