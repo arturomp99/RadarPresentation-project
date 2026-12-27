@@ -10,6 +10,8 @@ public class PositionGraphic {
     private static final double DEFAULT_LONGITUDE_SPAN = 2.8;
     private static final double DEFAULT_LATITUDE_SPAN = 1.6;
     // Zoom limits, as multiples of the default spans (smaller is closer)
+    private static final double REFERENCE_LATITUDE = 39.489444444444445;
+    private static final double LONGITUDE_SCALE = Math.cos(Math.toRadians(REFERENCE_LATITUDE));
     private static final double MIN_SCALE = 0.1;
     private static final double MAX_SCALE = 6.0;
     // Area covered by the map files: the center cannot leave it
@@ -33,24 +35,26 @@ public class PositionGraphic {
     }
 
     public int[] getPixelPosition(Position p) {
-        double minLongitude = center.getLongitude() - longitudeSpan / 2;
-        double maxLatitude = center.getLatitude() + latitudeSpan / 2;
+        double ppd = pixelsPerDegree();
 
         return new int[]{
-                (int) (canvas.getWidth() * (p.getLongitude() - minLongitude) / longitudeSpan),
-                (int) (canvas.getHeight() * (maxLatitude - p.getLatitude()) / latitudeSpan)
+                (int) (canvas.getWidth() / 2.0 + (p.getLongitude() - center.getLongitude()) * LONGITUDE_SCALE * ppd),
+                (int) (canvas.getHeight() / 2.0 - (p.getLatitude() - center.getLatitude()) * ppd)
         };
     }
 
     // Inverse of getPixelPosition
     public Position getGeoPosition(int x, int y) {
+        double ppd = pixelsPerDegree();
+
         double minLongitude = center.getLongitude() - longitudeSpan / 2;
         double maxLatitude = center.getLatitude() + latitudeSpan / 2;
 
         return new Position(
-                minLongitude + longitudeSpan * x / canvas.getWidth(),
-                maxLatitude - latitudeSpan * y / canvas.getHeight(),
-                0.0);
+                center.getLongitude() + (x - canvas.getWidth() / 2.0) / (LONGITUDE_SCALE * ppd),
+                center.getLatitude() - (y - canvas.getHeight() / 2.0) / ppd,
+                0.0
+        );
     }
 
     // Scales the visible area keeping the point under the pixel (x, y) in place.
@@ -62,15 +66,21 @@ public class PositionGraphic {
 
         Position anchor = getGeoPosition(x, y);
 
-        double newLongitudeSpan = Math.clamp(longitudeSpan * factor,
-                DEFAULT_LONGITUDE_SPAN * MIN_SCALE, DEFAULT_LONGITUDE_SPAN * MAX_SCALE);
+        double newLongitudeSpan = Math.clamp(
+                longitudeSpan * factor,
+                DEFAULT_LONGITUDE_SPAN * MIN_SCALE,
+                DEFAULT_LONGITUDE_SPAN * MAX_SCALE
+        );
         // Both spans change by the same ratio
         latitudeSpan *= newLongitudeSpan / longitudeSpan;
         longitudeSpan = newLongitudeSpan;
 
+        // Keep the anchor under the pixel (x, y)
+        double ppd = pixelsPerDegree();
         moveCenter(
-                anchor.getLongitude() + longitudeSpan * (0.5 - (double) x / canvas.getWidth()),
-                anchor.getLatitude() - latitudeSpan * (0.5 - (double) y / canvas.getHeight()));
+                anchor.getLongitude() - (x - canvas.getWidth() / 2.0) / (LONGITUDE_SCALE * ppd),
+                anchor.getLatitude() + (y - canvas.getHeight() / 2.0) / ppd
+        );
     }
 
     // Moves the view so that the map follows a drag of the given pixels
@@ -78,9 +88,11 @@ public class PositionGraphic {
         if (canvas.getWidth() == 0 || canvas.getHeight() == 0) {
             return;
         }
+        double ppd = pixelsPerDegree();
         moveCenter(
-                center.getLongitude() - longitudeSpan * dxPixels / canvas.getWidth(),
-                center.getLatitude() + latitudeSpan * dyPixels / canvas.getHeight());
+                center.getLongitude() - dxPixels / (LONGITUDE_SCALE * ppd),
+                center.getLatitude() + dyPixels / ppd
+        );
     }
 
     public void reset() {
@@ -94,6 +106,14 @@ public class PositionGraphic {
                 Math.clamp(longitude, MIN_LONGITUDE, MAX_LONGITUDE),
                 Math.clamp(latitude, MIN_LATITUDE, MAX_LATITUDE),
                 0.0);
+    }
+
+    // Pixels per degree of latitude, the same on both axes so the shapes are not stretched.
+    // Min: both spans always fit; a larger canvas just shows more map
+    private double pixelsPerDegree() {
+        double fitWidth = canvas.getWidth() / (longitudeSpan * LONGITUDE_SCALE);
+        double fitHeight = canvas.getHeight() / latitudeSpan;
+        return Math.min(fitWidth, fitHeight);
     }
 
     public Position getCenter() {
