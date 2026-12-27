@@ -24,7 +24,16 @@ public class VisualizationCanvas extends JPanel {
         add(trafficLayer);
 
         // Added after the traffic layer so that it is painted underneath
-        this.mapLayer = new MapLayer(this, positionGraphic, true, false);
+        this.mapLayer =
+                new MapLayer(
+                        this,
+                        positionGraphic,
+                        true,
+                        true,
+                        true,
+                        true,
+                        true
+                );
 
         MapNavigator navigator = new MapNavigator(positionGraphic, () -> {
             trafficLayer.refreshPositions();

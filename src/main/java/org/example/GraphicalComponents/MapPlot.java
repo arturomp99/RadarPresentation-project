@@ -19,6 +19,7 @@ public class MapPlot extends JComponent {
     private final PositionGraphic positionGraphic;
     private final List<List<Position>> lines;
     private Color color;
+    private static final int POINT_RADIUS = 3; // Radius of the dot drawn for point features
 
     public MapPlot(String fileName, Color color, PositionGraphic positionGraphic) {
         this.fileName = fileName;
@@ -28,13 +29,24 @@ public class MapPlot extends JComponent {
         setOpaque(false);
     }
 
+    // GeoJSON positions are [longitude, latitude]
+    private Position toPosition(JsonArray point) {
+        return new Position(point.get(0).getAsDouble(), point.get(1).getAsDouble(), 0.0);
+    }
+
     private List<Position> toLine(JsonArray coordinates) {
         List<Position> line = new ArrayList<>(coordinates.size());
         for (JsonElement element : coordinates) {
-            JsonArray point = element.getAsJsonArray();
-            line.add(new Position(point.get(0).getAsDouble(), point.get(1).getAsDouble(), 0.0));
+            line.add(this.toPosition(element.getAsJsonArray()));
         }
         return line;
+    }
+
+    // Each ring is closed (its last point repeats the first), so drawing it as a polyline outlines the polygon
+    private void addRings(List<List<Position>> lines, JsonArray rings) {
+        for (JsonElement ring : rings) {
+            lines.add(this.toLine(ring.getAsJsonArray()));
+        }
     }
 
     private List<List<Position>> loadLines() {
@@ -50,10 +62,17 @@ public class MapPlot extends JComponent {
                 JsonObject geometry = feature.getAsJsonObject().getAsJsonObject("geometry");
                 JsonArray coordinates = geometry.getAsJsonArray("coordinates");
                 switch (geometry.get("type").getAsString()) {
-                    // GeoJSON: each feature is a LineString or a MultiLineString of [longitude, latitude] pairs
+                    // GeoJSON: positions are [longitude, latitude] pairs
                     case "LineString" -> lines.add(this.toLine(coordinates));
                     case "MultiLineString" -> coordinates.forEach(
                             part -> lines.add(this.toLine(part.getAsJsonArray())));
+                    // A polygon is a list of rings (outer boundary first, then holes)
+                    case "Polygon" -> this.addRings(lines, coordinates);
+                    // A multipolygon is a list of polygons
+                    case "MultiPolygon" -> coordinates.forEach(
+                            polygon -> this.addRings(lines, polygon.getAsJsonArray()));
+                    // A point is a single position, kept as a one-element line
+                    case "Point" -> lines.add(List.of(this.toPosition(coordinates)));
                 }
             }
             return lines;
@@ -76,7 +95,12 @@ public class MapPlot extends JComponent {
                 x[i] = pixel[0];
                 y[i] = pixel[1];
             }
-            g2.drawPolyline(x, y, line.size());
+            if (line.size() == 1) {
+                // Point feature: draw a dot instead of a polyline
+                g2.fillOval(x[0] - POINT_RADIUS, y[0] - POINT_RADIUS, 2 * POINT_RADIUS, 2 * POINT_RADIUS);
+            } else {
+                g2.drawPolyline(x, y, line.size());
+            }
         }
         g2.dispose();
     }
