@@ -13,6 +13,8 @@ public class MainForm {
     private JPanel SideMenu;
     private JPanel MapVisualization;
     private JSplitPane mainSplitPane;
+    private JSplitPane secondSplitPane;
+    private JPanel BottomMenu;
     private VisualizationCanvas visualizationCanvas;
 
     public MainForm() {
@@ -28,6 +30,9 @@ public class MainForm {
 
         this.mainSplitPane.setResizeWeight(0.22);
         this.mainSplitPane.setDividerLocation(0.22);
+
+        this.secondSplitPane.setResizeWeight(0.80);
+        this.secondSplitPane.setDividerLocation(0.80);
     }
 
     public static MainForm getInstance() {
