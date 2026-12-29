@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.GraphicalComponents.LayerTree;
 import org.example.GraphicalComponents.VisualizationCanvas;
 
 import javax.swing.*;
@@ -15,6 +16,7 @@ public class MainForm {
     private JSplitPane mainSplitPane;
     private JSplitPane secondSplitPane;
     private JPanel BottomMenu;
+    private JTree LayersCollapsibleSection;
     private VisualizationCanvas visualizationCanvas;
 
     public MainForm() {
@@ -45,5 +47,9 @@ public class MainForm {
 
     public VisualizationCanvas getMapCanvas() {
         return visualizationCanvas;
+    }
+
+    private void createUIComponents() {
+        LayersCollapsibleSection = LayerTree.createTree();
     }
 }
