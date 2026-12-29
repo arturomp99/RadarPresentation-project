@@ -4,65 +4,56 @@ import org.example.utils.PositionGraphic;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class MapLayer {
 
-    private final List<MapPlot> mapPlots = new ArrayList<>();
+    // The map layers that can be shown or hidden. Each one is made of one or more MapPlots
+    public enum Layer {
+        COASTLINE,
+        GEOGRAPHY_REGIONS,
+        RIVERS_LAKES,
+        STATES_PROVINCES,
+        URBAN_AREAS
+    }
 
-    public MapLayer(
-            VisualizationCanvas parentCanvas,
-            PositionGraphic positionGraphic,
-            boolean hasCoastlinePlot,
-            boolean hasGeographyRegionsPlot,
-            boolean hasRiversLakesPlot,
-            boolean hasStatesProvincesPlot,
-            boolean hasUrbanAreasPlot
-    ) {
-        if (hasCoastlinePlot) {
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_coastline.json", Color.GREEN, positionGraphic)
-            );
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_minor_islands_coastline.json", Color.GREEN, positionGraphic)
-            );
-        }
+    private final VisualizationCanvas parentCanvas;
+    private final Map<Layer, List<MapPlot>> mapPlots = new EnumMap<>(Layer.class);
 
-        if (hasGeographyRegionsPlot) {
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_geography_regions_polys.json", new Color(165, 42, 42), positionGraphic)
-            );
-        }
+    // Every layer is created and visible; the layers tree hides the ones that are unchecked
+    public MapLayer(VisualizationCanvas parentCanvas, PositionGraphic positionGraphic) {
+        this.parentCanvas = parentCanvas;
 
-        if (hasRiversLakesPlot) {
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_rivers_lake_centerlines.json", Color.CYAN, positionGraphic)
-            );
-        }
+        addPlot(Layer.COASTLINE, "/ne_10m_coastline.json", Color.GREEN, positionGraphic);
+        addPlot(Layer.COASTLINE, "/ne_10m_minor_islands_coastline.json", Color.GREEN, positionGraphic);
+        addPlot(Layer.GEOGRAPHY_REGIONS, "/ne_10m_geography_regions_polys.json", new Color(165, 42, 42), positionGraphic);
+        addPlot(Layer.RIVERS_LAKES, "/ne_10m_rivers_lake_centerlines.json", Color.CYAN, positionGraphic);
+        addPlot(Layer.STATES_PROVINCES, "/ne_10m_admin_1_states_provinces.json", Color.MAGENTA, positionGraphic);
+        addPlot(Layer.URBAN_AREAS, "/ne_10m_populated_places.json", Color.WHITE, positionGraphic);
+        addPlot(Layer.URBAN_AREAS, "/ne_10m_urban_areas.json", Color.WHITE, positionGraphic);
+    }
 
-        if (hasStatesProvincesPlot) {
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_admin_1_states_provinces.json", Color.MAGENTA, positionGraphic)
-            );
-        }
-
-        if (hasUrbanAreasPlot) {
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_populated_places.json", Color.WHITE, positionGraphic)
-            );
-            this.mapPlots.add(
-                    new MapPlot("/ne_10m_urban_areas.json", Color.WHITE, positionGraphic)
-            );
-        }
-
-        for (MapPlot mapPlot : this.mapPlots) {
-            parentCanvas.add(mapPlot);
-        }
+    private void addPlot(Layer layer, String fileName, Color color, PositionGraphic positionGraphic) {
+        MapPlot mapPlot = new MapPlot(fileName, color, positionGraphic);
+        this.mapPlots.computeIfAbsent(layer, key -> new ArrayList<>()).add(mapPlot);
+        this.parentCanvas.add(mapPlot);
     }
 
     public void setBounds(int x, int y, int width, int height) {
-        for (MapPlot mapPlot : this.mapPlots) {
-            mapPlot.setBounds(x, y, width, height);
+        for (List<MapPlot> plots : this.mapPlots.values()) {
+            for (MapPlot mapPlot : plots) {
+                mapPlot.setBounds(x, y, width, height);
+            }
         }
+    }
+
+    // Shows or hides every plot of one layer
+    public void setLayerVisible(Layer layer, boolean visible) {
+        for (MapPlot mapPlot : this.mapPlots.getOrDefault(layer, List.of())) {
+            mapPlot.setVisible(visible);
+        }
+        this.parentCanvas.repaint();
     }
 }

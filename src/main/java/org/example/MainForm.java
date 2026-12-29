@@ -21,6 +21,7 @@ public class MainForm {
 
     public MainForm() {
         this.visualizationCanvas = new VisualizationCanvas();
+        LayerTree.connectToMap(LayersCollapsibleSection, this.visualizationCanvas.getMapLayer());
 
         MapVisualization.setLayout(new BorderLayout());
         MapVisualization.add(this.visualizationCanvas, BorderLayout.CENTER);

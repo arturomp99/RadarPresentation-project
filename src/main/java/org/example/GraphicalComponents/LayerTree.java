@@ -1,14 +1,14 @@
 package org.example.GraphicalComponents;
 
-import javax.swing.JTree;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.List;
 
 // Builds the layers tree: one group of map layers, each layer a checkable leaf.
 // Runs on the EDT (Swing components and mouse events)
@@ -29,18 +29,75 @@ public final class LayerTree {
 
     private static DefaultTreeModel buildModel() {
         DefaultMutableTreeNode root = new DefaultMutableTreeNode(new LayerItem("Layers"));
-        DefaultMutableTreeNode mapGroup = new DefaultMutableTreeNode(new LayerItem("Map layers"));
-        for (String label : List.of("Coastline", "Geography regions", "Rivers and lakes",
-                "States and provinces", "Urban areas")) {
-            mapGroup.add(new DefaultMutableTreeNode(new LayerItem(label)));
-        }
+        DefaultMutableTreeNode mapGroup = checkedNode(new LayerItem("Map layers"));
+        mapGroup.add(checkedNode(new LayerItem("Coastline", MapLayer.Layer.COASTLINE)));
+        mapGroup.add(uncheckedNode(new LayerItem("Geography regions", MapLayer.Layer.GEOGRAPHY_REGIONS)));
+        mapGroup.add(uncheckedNode(new LayerItem("Rivers and lakes", MapLayer.Layer.RIVERS_LAKES)));
+        mapGroup.add(uncheckedNode(new LayerItem("States and provinces", MapLayer.Layer.STATES_PROVINCES)));
+        mapGroup.add(uncheckedNode(new LayerItem("Urban areas", MapLayer.Layer.URBAN_AREAS)));
         root.add(mapGroup);
         return new DefaultTreeModel(root);
+    }
+
+    private static DefaultMutableTreeNode checkedNode(LayerItem item) {
+        item.setSelected(true);
+        return new DefaultMutableTreeNode(item);
+    }
+
+    private static DefaultMutableTreeNode uncheckedNode(LayerItem item) {
+        item.setSelected(false);
+        return new DefaultMutableTreeNode(item);
     }
 
     // Every row, group or layer, keeps its own checked state. A group's state is not derived from its children
     public static boolean isSelected(DefaultMutableTreeNode node) {
         return ((LayerItem) node.getUserObject()).isSelected();
+    }
+
+    // Shows or hides the map layers as their rows are checked or unchecked.
+    // Call once, after the tree and the map layer exist
+    public static void connectToMap(JTree tree, MapLayer mapLayer) {
+        DefaultTreeModel model = (DefaultTreeModel) tree.getModel();
+        // Apply the starting state, then follow every change
+        applyAll((DefaultMutableTreeNode) model.getRoot(), mapLayer);
+        model.addTreeModelListener(new TreeModelListener() {
+            @Override
+            public void treeNodesChanged(TreeModelEvent e) {
+                // nodeChanged reports the changed node; the root is reported without children
+                if (e.getChildren() == null) {
+                    return;
+                }
+                for (Object changed : e.getChildren()) {
+                    applyNode((DefaultMutableTreeNode) changed, mapLayer);
+                }
+            }
+
+            @Override
+            public void treeNodesInserted(TreeModelEvent e) {
+            }
+
+            @Override
+            public void treeNodesRemoved(TreeModelEvent e) {
+            }
+
+            @Override
+            public void treeStructureChanged(TreeModelEvent e) {
+            }
+        });
+    }
+
+    private static void applyAll(DefaultMutableTreeNode node, MapLayer mapLayer) {
+        applyNode(node, mapLayer);
+        for (int i = 0; i < node.getChildCount(); i++) {
+            applyAll((DefaultMutableTreeNode) node.getChildAt(i), mapLayer);
+        }
+    }
+
+    // Only rows that stand for a map layer have plots to show or hide. Groups are skipped
+    private static void applyNode(DefaultMutableTreeNode node, MapLayer mapLayer) {
+        if (node.getUserObject() instanceof LayerItem item && item.getLayer() != null) {
+            mapLayer.setLayerVisible(item.getLayer(), item.isSelected());
+        }
     }
 
     // Clicking a row changes that row and everything below it. Its parent and siblings are not touched
@@ -50,10 +107,7 @@ public final class LayerTree {
 
     private static void setSelected(DefaultTreeModel model, DefaultMutableTreeNode node, boolean selected) {
         ((LayerItem) node.getUserObject()).setSelected(selected);
-        if (node.isLeaf()) {
-            // TODO: show or hide the map plots of this layer (MapLayer) so they match the selected state
-        }
-        model.nodeChanged(node);
+        model.nodeChanged(node); // Fires treeNodesChanged, which connectToMap listens to
         for (int i = 0; i < node.getChildCount(); i++) {
             setSelected(model, (DefaultMutableTreeNode) node.getChildAt(i), selected);
         }
