@@ -17,6 +17,9 @@ public class MainForm {
     private JSplitPane secondSplitPane;
     private JPanel BottomMenu;
     private JTree LayersCollapsibleSection;
+    private JTabbedPane BottomMenuTabs;
+    private JPanel FlightDetailsTabPanel;
+    private JPanel OtherDetailsTabPanel;
     private VisualizationCanvas visualizationCanvas;
 
     public MainForm() {
