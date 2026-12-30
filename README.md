@@ -76,6 +76,10 @@ To get a newer version later, download the ZIP again and extract it.
 2. Click the green ▶ icon next to `main` and choose **Run 'Main.main()'**.
 3. After a moment, white squares appear and move on the map. These are simulated aircraft. Close the window to stop.
 
+### Other editors
+
+It must be similar to IntelliJ IDEA => run the MAIN class
+
 ### Use the live antenna (UPV lab only)
 
 By default the program uses simulated traffic. To use the real antenna:
